@@ -19,6 +19,12 @@ void white() {
 	printf("\033[0;37m");
 }
 
+/*1. MD – stvaranje novog direktorija.
+2. CD DIR – ulazak u direktorij.
+3. CD.. – povratak u prethodni direktorij.
+4. DIR – ispis direktorija unutar trenutnog direktorija.
+5. EXIT – izlazak iz programa.*/
+
 struct Directory;
 typedef struct Directory *DirPosition;
 typedef struct Directory {
@@ -26,6 +32,14 @@ typedef struct Directory {
 	DirPosition child;
 	DirPosition siblings;
 }Directory;
+
+/*Ovdje definiramo stog (stack).
+
+Stog služi za pamćenje prethodnih direktorija kako bismo se mogli vratiti naredbom CD...
+
+Ima dvije varijable:
+- Dir – pokazuje na direktorij koji je spremljen.
+- next – pokazuje na sljedeći element stoga.*/
 
 typedef struct stack *StackPosition;
 typedef struct stack {
@@ -43,6 +57,13 @@ typedef struct stack {
 	DirPosition PopStack(StackPosition);
 	StackPosition AllocateMemoryForStack();
 
+	/* x	    Kontrolira izvođenje while petlje
+       y	    Sprema odabranu opciju iz izbornika
+       stack	Pokazivač na stog
+       Dir   	Pokazivač na korijenski direktorij
+       current	Pokazivač na trenutno otvoreni direktorij
+      element	Privremeni pokazivač za direktorij*/
+
 	int main()
 	{
 		int x = 1;
@@ -56,6 +77,11 @@ typedef struct stack {
 		white();
 		printf("\n     Your tree is empty and you need to write the name of directory\n");
 		red();
+
+	/*	1. Stvaraju početni direktorij.
+        2. Stvaraju stog i u njega spremaju početni direktorij.
+        3. Postavljaju trenutni direktorij na početni direktorij. */  
+
 		Dir = MakeDirectory();
 		stack = MakeStack(Dir);
 		current = Dir;
@@ -122,6 +148,10 @@ typedef struct stack {
 		}
 		return 0;
 	}
+
+	/*Funkcija MakeStack() služi za stvaranje stoga (stacka) i 
+	postavljanje početnog, odnosno korijenskog direktorija (root) na njega.*/
+
 	StackPosition MakeStack(DirPosition root)
 	{
 		StackPosition newStackElement = NULL;
@@ -159,6 +189,12 @@ typedef struct stack {
 
 	DirPosition md(DirPosition current, DirPosition element)
 	{
+
+		/*Prima dva argumenta:
+      - current – početak liste djece.
+      - element – novi direktorij koji želimo ubaciti.
+      Cilj je umetnuti direktorij u abecednom redoslijedu.*/
+	  
 		if (current == NULL)
 			return element;
 
@@ -177,10 +213,20 @@ typedef struct stack {
 		}
 		return current;
 	}
+
 	int dir(DirPosition current)
 	{
+		/*Provjerava ima li trenutni direktorij djece.*/
 		if (!current->child)
 			printf("Directory is empty!\n");
+
+			/*Ako ima djece:
+1. Prelazi na prvo dijete.
+2. Ispisuje njegovo ime.
+3. Prelazi na sljedećeg brata/sestru.
+4. Ponavlja dok ne dođe do NULL.
+Dakle, ispisuje svu djecu trenutnog direktorija, ali ne ulazi u njihovu djecu.*/
+
 		else
 		{
 			current = current->child;
@@ -204,10 +250,16 @@ typedef struct stack {
 
 	DirPosition ChangeDirectory(StackPosition stack, DirPosition current)
 	{
+
+		/*- q – pokazivač na pronađeni direktorij.
+- pom – pomoćni pokazivač za prolazak kroz listu.
+- ime – ime direktorija koje korisnik traži.*/
+
 		DirPosition q = NULL, pom = NULL;
 		char  ime[MAX_CHR] = { 0 };
 
-		printf("Enter the name of the directory you want to access:\n");
+		/*Korisnik upisuje ime direktorija.*/
+     	printf("Enter the name of the directory you want to access:\n");
 		scanf(" %s", ime);
 
 		if (current->child == NULL)
@@ -222,9 +274,13 @@ typedef struct stack {
 				q = pom;
 			pom = pom->siblings;
 		}
+
+		/*Ovdje se trenutni direktorij sprema na stog kako bismo se kasnije mogli vratiti.*/
 		PushStack(stack, current);
 		return q;
 	}
+
+	/*Služi za dodavanje direktorija na stog.*/
 	int PushStack(StackPosition stack, DirPosition current)
 	{
 		StackPosition temp = NULL;
@@ -248,6 +304,7 @@ typedef struct stack {
 		return 0;
 	}
 
+	/*Služi za vraćanje na prethodni direktorij.*/
 	DirPosition PopStack(StackPosition stack)
 	{
 		StackPosition temp = NULL;
